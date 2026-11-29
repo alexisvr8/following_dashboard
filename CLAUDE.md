@@ -140,6 +140,8 @@ Dark mode vía `next-themes` (`ThemeProvider`/`ThemeToggleButton` en
 
 ## Comandos
 pnpm install · pnpm dev · pnpm build · pnpm lint · pnpm test · pnpm migrate:supabase · pnpm autostart:{install,restart,logs}
+`pnpm dev` desde otro equipo de la red (tablet/iPad): `http://<IP de la PC>:3000` (línea `Network:`); `allowedDevOrigins` en
+`next.config.ts` permite `192.168.*.*` (si no, Next bloquea HMR). OAuth (Google/Notion) solo desde la PC (redirect a localhost).
 
 ## Persistencia (Supabase o archivo) — resumen
 `lib/store/backend.ts`: `usingSupabase()` (`STORE_BACKEND=supabase|file`; vacío = supabase si hay
