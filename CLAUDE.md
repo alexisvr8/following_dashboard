@@ -13,7 +13,8 @@ Todo en tokens de `app/globals.css` (`.dark` = Titanium Zinc Dark; `:root` = zin
 colores en componentes: `background/surface/card/accent`, `foreground(-strong)/muted-foreground/subtle-foreground`,
 `border(-strong)/divider/row-divider/input`, semánticos `critical|warning|success` (+`-muted`), calendario
 `cal-client/other/task/lunch/flex`, lados `side-act/side-follow`, `shadow-popover`/`shadow-highlight` (solo popovers/modales). Radios 4/6/8/12px.
-Variante `short:` (alto ≤900px). Utilidades `text-label-sm|md` y `tabular` (mono + cifras tabulares). Primitivas en `components/ui/` (`Badge` con
+Variante `short:` (alto ≤900px) y `tablet:` (táctil `pointer: coarse`, 768–1279px; nunca aplica en PC/Mac): en `/accionables` el tablero
+va a 5 columnas fijas y las cards (`board-card`/`board-chips`/`board-meta`, reglas al final de globals.css) achican etiquetas y metadatos. Utilidades `text-label-sm|md` y `tabular` (mono + cifras tabulares). Primitivas en `components/ui/` (`Badge` con
 variantes semánticas + `StatusDot`, `input.tsx` = `inputClass`).
 
 ## Navegación
