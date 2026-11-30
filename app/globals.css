@@ -5,6 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 /* Pantallas bajas (laptop, tablet horizontal): se compacta lo que va encima del cuerpo del mail. */
 @custom-variant short (@media (max-height: 900px));
+/* Tablet táctil (iPad): sin mouse y por debajo de xl. Nunca aplica en PC/Mac, aunque se achique la ventana. */
+@custom-variant tablet (@media (pointer: coarse) and (min-width: 768px) and (max-width: 1279px));
 
 /* Design system: design/design.md (escala zinc del texto descriptivo; del YAML solo
    tipografía, radios y espaciado). Ningún componente define colores propios: todo sale de acá. */
@@ -269,4 +271,35 @@
 @utility tabular {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Tablet (iPad): en las cards del tablero de /accionables, etiquetas y metadatos más chicos para que entren en
+   las 5 columnas. Cliente, título y detalle mantienen su tamaño. Sin capa: le gana a las utilidades de cada chip. */
+@media (pointer: coarse) and (min-width: 768px) and (max-width: 1279px) {
+  .board-card .board-chips > * {
+    gap: 2px;
+    padding: 0 3px;
+    font-size: 9.5px;
+    line-height: 14px;
+    letter-spacing: 0;
+  }
+  .board-card .board-chips svg {
+    width: 10px;
+    height: 10px;
+  }
+  .board-card .board-meta {
+    column-gap: 6px;
+    row-gap: 2px;
+    font-size: 10px;
+  }
+  .board-card .board-meta svg {
+    width: 11px;
+    height: 11px;
+  }
+  /* Etiqueta Accionar / Seguimiento. */
+  .board-card .board-meta .rounded-sm {
+    padding: 0 3px;
+    font-size: 9px;
+    line-height: 14px;
+  }
 }

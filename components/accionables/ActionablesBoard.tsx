@@ -845,7 +845,9 @@ export function ActionablesBoard({
             </ul>
           )}
           {/* Sin `relative`: las posiciones del FLIP (`offsetLeft/Top`) siguen siendo relativas al tablero. */}
-          <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-5">
+          {/* Tablet: las 5 columnas siempre a la vista, sin scroll lateral. */}
+          <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-5 tablet:grid-cols-5! tablet:gap-1.5">
+
                 {COLUMNS.map((col) => {
                   // Misma columna = reordenar; otra columna = cambiar la fecha (y quedar en la posición donde se suelta).
                   // La ronda sale del origen, no de la fecha: mover de columna no la cambia.
@@ -888,7 +890,7 @@ export function ActionablesBoard({
                         else if (target) void moveTo(item, col.key, target);
                       }}
                       className={cn(
-                        "flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-surface p-2 transition-colors",
+                        "flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-surface p-2 transition-colors tablet:gap-1.5 tablet:p-1",
                         dragItem && !accepts && "opacity-60",
                         isOver && target && "border-ring bg-accent/60",
                       )}
@@ -1150,7 +1152,7 @@ function ColumnHeader({ label, tone, items }: { label: string; tone: "critical" 
   const minutes = ownMinutes(items);
   return (
     <header className="flex items-center justify-between gap-2 px-1 pt-0.5">
-      <h2 className="flex items-center gap-2 text-label-sm uppercase text-subtle-foreground">
+      <h2 className="flex min-w-0 items-center gap-2 text-label-sm uppercase text-subtle-foreground tablet:gap-1 tablet:truncate">
         <StatusDot tone={items.length ? tone : "neutral"} />
         {label}
         <span className="tabular">{items.length}</span>
@@ -1296,9 +1298,9 @@ function GroupBlock({
   );
 }
 
-function DoneBox({ item, busy, onAct, closing, onUndo }: Pick<ItemProps, "item" | "busy" | "onAct" | "closing" | "onUndo">) {
+function DoneBox({ item, busy, onAct, closing, onUndo, className }: Pick<ItemProps, "item" | "busy" | "onAct" | "closing" | "onUndo"> & { className?: string }) {
   return (
-    <span onClick={(e) => e.stopPropagation()} className="flex">
+    <span onClick={(e) => e.stopPropagation()} className={cn("flex", className)}>
       <Checkbox
         aria-label="Marcar hecho"
         disabled={busy || closing === "remove"}
@@ -1313,9 +1315,9 @@ function DueLine({ item }: { item: PlannedItem }) {
   const rel = relativeDue(item);
   const Icon = DUE_ICON[item.dueKind];
   return (
-    <span className={cn("flex shrink-0 items-center gap-1 font-medium", TONE_TEXT[rel.tone])} title={`${DUE_HINT[item.dueKind]} · ${item.dueLabel}`}>
+    <span className={cn("flex shrink-0 items-center gap-1 font-medium tablet:min-w-0 tablet:shrink", TONE_TEXT[rel.tone])} title={`${DUE_HINT[item.dueKind]} · ${item.dueLabel}`}>
       <Icon className="size-3.5 shrink-0" />
-      {rel.text}
+      <span className="tablet:truncate">{rel.text}</span>
     </span>
   );
 }
@@ -1323,7 +1325,7 @@ function DueLine({ item }: { item: PlannedItem }) {
 /** Quién lo tiene, en los de Seguimiento (el lado ya lo dice la etiqueta de arriba). */
 function OwnerLine({ item }: { item: PlannedItem }) {
   const who = item.side === "me_deben" ? item.owners[0]?.split(/\s+/)[0] : null;
-  return who ? <span className="truncate text-muted-foreground" title={item.owners.join(", ")}>{who}</span> : null;
+  return who ? <span className="min-w-0 truncate text-muted-foreground" title={item.owners.join(", ")}>{who}</span> : null;
 }
 
 /** Etiqueta chica abajo a la derecha de la card: Accionar (teal, lo hago yo) o Seguimiento (fucsia, lo tiene otro). */
@@ -1526,7 +1528,7 @@ function ItemCard(
       data-group={groupOf(item)}
       onAnimationEnd={landed ? props.onLanded : undefined}
       className={cn(
-        "rounded-lg border border-l-2 transition-[opacity,transform,border-color,background-color] duration-150",
+        "rounded-lg border border-l-2 transition-[opacity,transform,border-color,background-color] duration-150 board-card tablet:min-w-0 tablet:overflow-hidden",
         TONE_CARD[tone],
         expanded
           ? "relative z-[1] shadow-highlight ring-[2.5px] ring-foreground-strong ring-offset-2 ring-offset-surface"
@@ -1549,36 +1551,38 @@ function ItemCard(
         className={cn(
           "flex cursor-pointer flex-col rounded-lg text-left outline-none focus-visible:ring-1 focus-visible:ring-ring",
           props.closing && "opacity-50 [&_p]:line-through",
-          compact ? "gap-0.5 px-2.5 py-1.5" : "gap-1 px-3 py-2",
+          compact ? "gap-0.5 px-2.5 py-1.5 tablet:px-2!" : "gap-1 px-3 py-2 tablet:px-2.5!",
         )}
       >
-        {/* Cliente + arrastrado + hecho */}
-        <div className="flex items-center gap-2">
+        {/* Cliente + arrastrado + hecho. Tablet: cliente + check arriba y las etiquetas en una fila propia debajo. */}
+        <div className="flex items-center gap-2 tablet:flex-wrap tablet:gap-x-1.5 tablet:gap-y-1">
           <span
             className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-foreground 2xl:text-[12.5px]"
             title={item.erp ? `${item.clientName} · ${item.erp}` : item.clientName}
           >
             {item.clientName}
           </span>
-          {item.attention && <AttentionBadge size="sm" />}
-          <MeetingChip item={item} iconOnly={compact} />
-          {item.aiAdded && <AiChip evidence={item.evidence} />}
-          <LateChip item={item} iconOnly={compact} />
-          <DoneBox item={item} busy={busy} onAct={props.onAct} closing={props.closing} onUndo={props.onUndo} />
+          <span className="board-chips contents tablet:order-2 tablet:flex tablet:w-full tablet:min-w-0 tablet:flex-wrap tablet:gap-1 tablet:empty:hidden">
+            {item.attention && <AttentionBadge size="sm" />}
+            <MeetingChip item={item} iconOnly={compact} />
+            {item.aiAdded && <AiChip evidence={item.evidence} />}
+            <LateChip item={item} iconOnly={compact} />
+          </span>
+          <DoneBox className="tablet:order-1" item={item} busy={busy} onAct={props.onAct} closing={props.closing} onUndo={props.onUndo} />
         </div>
         {/* Hito + tarea */}
-        <p className={cn("leading-snug font-medium text-foreground-strong", compact ? "text-[11.5px] 2xl:text-[12.5px]" : "text-[12.5px] 2xl:text-[13.5px]", !expanded && (compact ? "truncate" : "line-clamp-2"))}>
+        <p className={cn("leading-snug font-medium text-foreground-strong tablet:wrap-anywhere", compact ? "text-[11.5px] 2xl:text-[12.5px]" : "text-[12.5px] 2xl:text-[13.5px]", !expanded && (compact ? "truncate" : "line-clamp-2"))}>
           {item.title}
         </p>
         {item.detail && (
-          <p className={cn("leading-snug text-muted-foreground", compact ? "text-[11.5px] 2xl:text-[12.5px]" : "text-[12.5px] 2xl:text-[13.5px]", !expanded && (compact ? "line-clamp-1" : "line-clamp-3"))}>{item.detail}</p>
+          <p className={cn("leading-snug text-muted-foreground tablet:wrap-anywhere", compact ? "text-[11.5px] 2xl:text-[12.5px]" : "text-[12.5px] 2xl:text-[13.5px]", !expanded && (compact ? "line-clamp-1" : "line-clamp-3"))}>{item.detail}</p>
         )}
         {/* Plazo · estimación · origen | lado */}
-        <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]", compact ? "mt-0" : "mt-0.5")}>
+        <div className={cn("board-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] tablet:flex-nowrap", compact ? "mt-0" : "mt-0.5")}>
           <DueLine item={item} />
-          {!compact && <span className="tabular text-muted-foreground">{fmtMinutes(item.estimateMinutes)}</span>}
+          {!compact && <span className="tabular shrink-0 whitespace-nowrap text-muted-foreground">{fmtMinutes(item.estimateMinutes)}</span>}
           {!compact && (
-            <span className="flex items-center gap-1 text-subtle-foreground">
+            <span className="flex items-center gap-1 text-subtle-foreground tablet:hidden">
               <OriginIcon className="size-3" />
               <span className="tabular">{fmtShortDate(item.originDate)}</span>
             </span>
