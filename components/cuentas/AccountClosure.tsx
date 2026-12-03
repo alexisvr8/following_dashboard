@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, ArchiveRestore, CalendarPlus } from "lucide-react";
+import { Archive, ArchiveRestore, CalendarPlus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -140,22 +140,46 @@ export function ClosedBanner({
         <ReopenButton clientId={clientId} size="xs" />
       </div>
       {closure?.note && <p className="text-muted-foreground">{closure.note}</p>}
-      {newMeetings.length > 0 && <NewMeetingsNotice meetings={newMeetings} />}
+      {newMeetings.length > 0 && <NewMeetingsNotice clientId={clientId} meetings={newMeetings} />}
     </div>
   );
 }
 
 /** Aviso de reuniones después del cierre (`meetingsAfterClosure`, más nueva primero). */
-export function NewMeetingsNotice({ meetings }: { meetings: { title: string; date: string }[] }) {
+export function NewMeetingsNotice({ clientId, meetings }: { clientId: string; meetings: { title: string; date: string }[] }) {
   const last = meetings[0];
   return (
-    <p className="flex items-start gap-1.5 rounded-md border border-warning/25 bg-warning-muted px-2 py-1 text-xs text-foreground">
+    <div className="flex items-start gap-1.5 rounded-md border border-warning/25 bg-warning-muted px-2 py-1 text-xs text-foreground">
       <CalendarPlus className="mt-px size-3.5 shrink-0 text-warning" />
-      <span className="min-w-0">
+      <span className="min-w-0 flex-1">
         {meetings.length === 1 ? "Hubo una reunión" : `Hubo ${meetings.length} reuniones`} después del cierre (última: “{last.title}”,{" "}
         <span className="tabular">{fmtDay(last.date)}</span>). ¿Volvió a tu cargo? Reabrila.
       </span>
-    </p>
+      <DismissClosureHint clientId={clientId} />
+    </div>
+  );
+}
+
+/** "Seguir cerrada": descarta el aviso de reuniones posteriores al cierre (vuelve solo ante una reunión más nueva). */
+export function DismissClosureHint({ clientId, name }: { clientId: string; name?: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const label = name ? `Seguir con ${name} cerrada (ocultar aviso)` : "Seguir cerrada (ocultar aviso)";
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      title={label}
+      aria-label={label}
+      className="-my-0.5 shrink-0 rounded p-0.5 text-muted-foreground hover:bg-warning/15 hover:text-foreground disabled:opacity-50"
+      onClick={async () => {
+        setBusy(true);
+        if (await patch(clientId, { closureDismiss: true })) router.refresh();
+        setBusy(false);
+      }}
+    >
+      <X className="size-3.5" />
+    </button>
   );
 }
 

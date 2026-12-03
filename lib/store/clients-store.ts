@@ -457,7 +457,8 @@ export interface ClientProfile {
    */
   developer?: { who: string; detail: string; at: string };
   /** Cierre de la cuenta (pase a Soporte, `status: "closed"`): cuándo, a quién y nota. Se borra al reabrir. */
-  closure?: { at: string; handedTo: string; note?: string };
+  /** `hintDismissedAt`: "Seguir cerrada" en el aviso de reuniones posteriores; solo vuelve a avisar por reuniones más nuevas. */
+  closure?: { at: string; handedTo: string; note?: string; hintDismissedAt?: string };
 }
 
 export interface LinkedContact {
@@ -843,6 +844,16 @@ export async function closeClient(id: string, opts: { note?: string; handedTo?: 
       closure: { at: new Date().toISOString(), handedTo: opts.handedTo?.trim() || "Soporte", ...(note && { note: note.slice(0, 2000) }) },
     };
     client.status = "closed";
+  });
+  return m?.client ?? (await getClient(id)).client;
+}
+
+/** Descarta el aviso de reuniones posteriores al cierre (la cuenta sigue cerrada): avisa de nuevo solo ante una reunión más nueva. */
+export async function dismissClosureHint(id: string): Promise<ClientRecord | null> {
+  const m = await mutateClient(id, (client) => {
+    const closure = client.profile?.closure;
+    if (client.status !== "closed" || !closure) return SKIP;
+    client.profile = { ...client.profile, closure: { ...closure, hintDismissedAt: new Date().toISOString() } };
   });
   return m?.client ?? (await getClient(id)).client;
 }

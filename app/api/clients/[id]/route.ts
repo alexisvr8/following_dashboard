@@ -4,6 +4,7 @@ import {
   resolveAudit,
   changeActionable,
   closeClient,
+  dismissClosureHint,
   reopenClient,
   resolveRewrite,
   resolveSuggestion,
@@ -44,6 +45,7 @@ export async function PATCH(
     followupThread?: { threadId?: unknown; subject?: unknown } | null;
     close?: { note?: unknown; handedTo?: unknown };
     reopen?: boolean;
+    closureDismiss?: boolean;
   };
 
   // Cierre de la cuenta (pase a Soporte) / reapertura. El estado `closed` solo se pone por acá.
@@ -60,6 +62,11 @@ export async function PATCH(
     const client = await reopenClient(decodeURIComponent(id));
     if (!client) return Response.json({ error: "not_found" }, { status: 404 });
     return Response.json({ id: client.id, status: client.status });
+  }
+  if (body.closureDismiss === true) {
+    const client = await dismissClosureHint(decodeURIComponent(id));
+    if (!client) return Response.json({ error: "not_found" }, { status: 404 });
+    return Response.json({ id: client.id, closure: client.profile?.closure ?? null });
   }
 
   // Hilo de seguimiento fijado (⭐ en el composer); `null` lo quita.

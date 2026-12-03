@@ -70,7 +70,7 @@ export function ClientCandidateCard({ client }: { client: ClientRecord }) {
             <p className="text-muted-foreground">
               Cerrada el {formatDate(client.profile?.closure?.at ?? "")} · pasó a {client.profile?.closure?.handedTo ?? "Soporte"}
             </p>
-            {meetingsAfterClosure(client).length > 0 && <NewMeetingsNotice meetings={meetingsAfterClosure(client)} />}
+            {meetingsAfterClosure(client).length > 0 && <NewMeetingsNotice clientId={client.id} meetings={meetingsAfterClosure(client)} />}
             <ReopenButton clientId={client.id} />
           </div>
         ) : (
