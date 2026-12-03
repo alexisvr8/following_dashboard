@@ -72,7 +72,8 @@ se vuelve menú desplegable `MobileNav`). Sin sidebar. 5 secciones. Navegación 
   Como todo filtra por `assigned`, sale de Capacidad, accionables, alertas, IA, borradores y sync; los accionables quedan congelados.
   UI `components/cuentas/AccountClosure.tsx`: "Pasar a Soporte" en el encabezado de `/cuentas/[id]` (modal con lo abierto debo/me deben),
   pestaña "Cerradas" en el directorio y "Cerrados" en `/clientes`, franja `ClosedBanner` (en lugar del mail) con Reabrir. Reuniones
-  posteriores al cierre (`meetingsAfterClosure`, `lib/utils/closure.ts`) → aviso en Dashboard, `/clientes`, directorio y franja.
+  posteriores al cierre (`meetingsAfterClosure`, `lib/utils/closure.ts`) → aviso en Dashboard, `/clientes`, directorio y franja; ✕ "Seguir cerrada"
+  (`DismissClosureHint`, `PATCH {closureDismiss: true}`, `dismissClosureHint` → `closure.hintDismissedAt`) lo oculta en todos lados hasta una reunión más nueva.
 - Detalle de cuenta (componentes `components/cuentas/*`, dentro de `/cuentas`): `LastChain` = reunión + mails posteriores,
   accionables tildables; `ParticipantsList` (roles de `lib/utils/participants.ts`: owner Xtract / referentes = dominio coincide
   con nombre de la empresa / equipo Xtract = dominio del owner / otros; estrella = override manual en `profile.referentOverrides`);
