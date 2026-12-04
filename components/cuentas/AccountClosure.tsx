@@ -160,11 +160,14 @@ export function NewMeetingsNotice({ clientId, meetings }: { clientId: string; me
   );
 }
 
-/** "Seguir cerrada": descarta el aviso de reuniones posteriores al cierre (vuelve solo ante una reunión más nueva). */
-export function DismissClosureHint({ clientId, name }: { clientId: string; name?: string }) {
+/**
+ * "Seguir cerrada": descarta el aviso de reuniones posteriores al cierre (vuelve solo ante una reunión más nueva).
+ * Con varias cuentas (cartel del Dashboard) las descarta todas.
+ */
+export function DismissClosureHint({ clientId, label = "Seguir cerrada (ocultar aviso)" }: { clientId: string | string[]; label?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const label = name ? `Seguir con ${name} cerrada (ocultar aviso)` : "Seguir cerrada (ocultar aviso)";
+  const ids = Array.isArray(clientId) ? clientId : [clientId];
   return (
     <button
       type="button"
@@ -174,7 +177,8 @@ export function DismissClosureHint({ clientId, name }: { clientId: string; name?
       className="-my-0.5 shrink-0 rounded p-0.5 text-muted-foreground hover:bg-warning/15 hover:text-foreground disabled:opacity-50"
       onClick={async () => {
         setBusy(true);
-        if (await patch(clientId, { closureDismiss: true })) router.refresh();
+        const ok = await Promise.all(ids.map((id) => patch(id, { closureDismiss: true })));
+        if (ok.some(Boolean)) router.refresh();
         setBusy(false);
       }}
     >

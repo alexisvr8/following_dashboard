@@ -67,19 +67,24 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
       )}
 
       {reopenHints.length > 0 && (
-        <p className="shrink-0 rounded-lg border border-warning/25 bg-warning-muted px-4 py-2 text-sm text-foreground">
-          Reunión nueva en cuenta{reopenHints.length === 1 ? "" : "s"} cerrada{reopenHints.length === 1 ? "" : "s"}:{" "}
-          {reopenHints.map((c, i) => (
-            <span key={c.id} className="inline-flex items-center gap-0.5">
-              {i > 0 && ", "}
-              <Link href={`/cuentas/${encodeURIComponent(c.id)}`} className="font-medium text-foreground-strong underline-offset-4 hover:underline">
-                {c.name}
-              </Link>
-              <DismissClosureHint clientId={c.id} name={c.name} />
-            </span>
-          ))}
-          . ¿Volvió a tu cargo? Reabrila desde la cuenta; si no, ✕ la deja cerrada y oculta el aviso.
-        </p>
+        <div className="flex shrink-0 items-start gap-3 rounded-lg border border-warning/25 bg-warning-muted px-4 py-2 text-sm text-foreground">
+          <p className="min-w-0 flex-1">
+            Reunión nueva en cuenta{reopenHints.length === 1 ? "" : "s"} cerrada{reopenHints.length === 1 ? "" : "s"}:{" "}
+            {reopenHints.map((c, i) => (
+              <span key={c.id}>
+                {i > 0 && ", "}
+                <Link href={`/cuentas/${encodeURIComponent(c.id)}`} className="font-medium text-foreground-strong underline-offset-4 hover:underline">
+                  {c.name}
+                </Link>
+              </span>
+            ))}
+            . ¿Volvió a tu cargo? Reabrila desde la cuenta; si no, cerrá este aviso y queda cerrada.
+          </p>
+          <DismissClosureHint
+            clientId={reopenHints.map((c) => c.id)}
+            label={reopenHints.length === 1 ? "Seguir con la cuenta cerrada (ocultar aviso)" : "Seguir con las cuentas cerradas (ocultar aviso)"}
+          />
+        </div>
       )}
 
       {accounts.length ? (
